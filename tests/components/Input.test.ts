@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { get } from 'svelte/store';
 import { history } from '../../src/stores/history';
 import { theme } from '../../src/stores/theme';
 import type { Theme } from '../../src/interfaces/theme';
@@ -146,5 +147,26 @@ describe('Input', () => {
     })();
 
     expect(currentHistory).toHaveLength(0);
+  });
+
+  it('fuck should re-run the previous command with a typo fixed', async () => {
+    history.set([{ command: 'ecoh hi', outputs: ['ecoh: command not found'] }]);
+    render(Input);
+    const input = screen.getByLabelText('Command input') as HTMLInputElement;
+    await userEvent.type(input, 'fuck');
+    await fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(get(history).at(-1)).toEqual({ command: 'fuck', outputs: ['echo hi [enter]'] });
+    await vi.waitFor(() => expect(get(history).at(-1)).toEqual({ command: 'echo hi', outputs: ['hi'] }));
+  });
+
+  it('fuck should refuse when nothing is close', async () => {
+    history.set([{ command: 'xyzzyplugh', outputs: ['xyzzyplugh: command not found'] }]);
+    render(Input);
+    const input = screen.getByLabelText('Command input') as HTMLInputElement;
+    await userEvent.type(input, 'fuck');
+    await fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(get(history).at(-1)?.outputs).toEqual(["No fucks given: nothing close to 'xyzzyplugh'."]);
   });
 });

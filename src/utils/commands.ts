@@ -11,7 +11,7 @@ const hostname = window.location.hostname;
 export const commands: Record<string, (args: string[]) => Promise<string> | string> = {
   help: () => {
     const categories = {
-      System: ["help", "clear", "date", "exit"],
+      System: ["help", "clear", "date", "exit", "fuck"],
       Productivity: ["todo", "weather"],
       Math: ["calc", "convert"],
       Customization: ["theme", "banner"],
@@ -120,6 +120,7 @@ export const commands: Record<string, (args: string[]) => Promise<string> | stri
 
     return weather.text();
   },
+  fuck: () => "No previous command to fix.",
   exit: () => {
     return "Please close the tab to exit.";
   },
