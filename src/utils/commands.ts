@@ -1,23 +1,35 @@
 import packageJson from "../../package.json";
 import themes from "../../themes.json";
+import { get } from "svelte/store";
 import { history } from "../stores/history";
 import { theme } from "../stores/theme";
 import { CalcError, evaluate } from "./calc";
 import { convert, listSupportedUnits } from "./convert";
+import { git } from "./git";
+import { openMatrix } from "./matrix";
 import { todoManager } from "./todo";
+import { playingTrex } from "../stores/trex";
+import config from "../../config.json";
+import { commandWindow, pageTheme } from "../stores/site";
+import { navigate } from "./navigation";
+import { siteUrl } from "./url";
 
 const hostname = window.location.hostname;
+
+export const htmlCommands = ["git"];
 
 export const commands: Record<string, (args: string[]) => Promise<string> | string> = {
   help: () => {
     const categories = {
-      System: ["help", "clear", "date", "exit"],
+      System: ["help", "clear", "date", "exit", "fuck"],
       Productivity: ["todo", "weather"],
       Math: ["calc", "convert"],
       Customization: ["theme", "banner"],
+      Career: ["git"],
       Network: ["curl", "hostname", "whoami"],
-      Contact: ["email", "repo", "donate"],
-      Fun: ["echo", "sudo", "vi", "vim", "emacs"],
+      Contact: ["email", "resume", "repo", "donate"],
+      Navigation: ["home"],
+      Fun: ["echo", "sudo", "vi", "vim", "emacs", "matrix", "trex"],
     };
 
     let output = "Available commands:\n\n";
@@ -79,7 +91,7 @@ export const commands: Record<string, (args: string[]) => Promise<string> | stri
           return `Theme '${selectedTheme}' not found. Try 'theme ls' to see all available themes.`;
         }
 
-        theme.set(t);
+        pageTheme.set(t);
 
         return `Theme set to ${selectedTheme}`;
       }
@@ -110,15 +122,46 @@ export const commands: Record<string, (args: string[]) => Promise<string> | stri
     return "Opening donation url...";
   },
   weather: async (args: string[]) => {
-    const city = args.join("+");
+    const city = args.map(encodeURIComponent).join("+");
 
     if (!city) {
       return "Usage: weather [city]. Example: weather Brussels";
     }
 
-    const weather = await fetch(`https://wttr.in/${city}?ATm`);
+    // The full report is ~125 columns; the homepage window gets wttr.in's one-line summary.
+    const query = get(commandWindow) ? "format=4&A" : "ATm";
 
-    return weather.text();
+    try {
+      return await (await fetch(`https://wttr.in/${city}?${query}`)).text();
+    } catch (error) {
+      console.error(error);
+
+      return "Could not reach wttr.in. Try again in a moment.";
+    }
+  },
+  resume: () => {
+    window.open(siteUrl(config.resumePageUrl), "_blank");
+
+    return "Opening the resume...";
+  },
+  home: () => {
+    if (config.homepage === false) return "The homepage is turned off (homepage in config.json).";
+
+    setTimeout(() => navigate("home"), 400);
+
+    return "Going back to the home page...";
+  },
+  git,
+  fuck: () => "No previous command to fix.",
+  matrix: () => {
+    openMatrix(get(theme), packageJson.author.name);
+
+    return "Wake up, Neo...";
+  },
+  trex: () => {
+    playingTrex.set(true);
+
+    return "Starting trex... (Esc or ✕ exit to leave)";
   },
   exit: () => {
     return "Please close the tab to exit.";

@@ -8,6 +8,9 @@ A terminal-style website built with Svelte 4, TypeScript, and Tailwind CSS.
 
 ## Features
 
+- **Homepage**: a portfolio page built from your `resume.json`, with a live macOS-style terminal window on it (close, minimize to the dock, full screen)
+- **Full-screen terminal** at `/terminal`; Esc shrinks it back to the homepage window
+- **Site-wide themes**: `theme set <name>` repaints the whole page from the terminal theme; the light/dark button brings back the default design
 - **Theme Switching**: Multiple built-in themes with easy switching
 - **Todo List**: Manage tasks with add, list, complete, and remove commands
 - **Calculator**: `calc` for safe arithmetic expressions (no `eval`)
@@ -127,6 +130,51 @@ Switch themes using the `theme` command:
 theme ls           # List all themes
 theme set gruvboxdark  # Set a specific theme
 ```
+
+## Use your own resume data
+
+Commands that talk about you read a [JSON Resume](https://jsonresume.org/schema) document.
+The homepage and the terminal both read `resume.json` in the project root. It ships with sample data ("Jane Doe"): replace it with your own document and the whole site follows.
+
+The terminal commands can also load a document from elsewhere. Point `resumeUrl` in `config.json` at it:
+
+```json
+{
+  "resumeUrl": "https://gist.githubusercontent.com/<user>/<gist-id>/raw/resume.json"
+}
+```
+
+- **GitHub Gist**: create a gist named `resume.json` and use its raw URL (drop the commit hash from the URL to always get the latest revision). This is also what the [JSON Resume registry](https://jsonresume.org/getting-started) uses.
+- **Your own site**: publish `resume.json` next to your website, e.g. `https://you.github.io/resume.json`. The server must allow cross-origin requests (GitHub Pages does).
+- **Local file**: the default, `resume.json` in the project root.
+
+Extra fields the homepage understands: `basics.image` (photo), `work[].image` (company logo), `projects[].image` (screenshot), `awards[].icon` (an icon from `public/icons`) and `education[].teaching`. Image paths are relative to `public/`.
+
+For local development you can override the URL without touching `config.json`:
+
+```bash
+VITE_RESUME_URL=http://localhost:8080/resume.json npm run dev
+```
+
+The document is fetched once per page load. If it can't be loaded, the bundled example is used instead.
+
+## Homepage settings
+
+The homepage is on by default. Set `"homepage": false` in `config.json` to keep the plain full-screen terminal on every address, as before.
+
+The `site` block in `config.json` holds the homepage copy and the terminal window's setup:
+
+| Key | What it does |
+| --- | --- |
+| `owner` | Name in the top bar, and who types the terminal intro |
+| `lead` | Line under your name |
+| `socials` | Which `resume.json` profiles get an icon in the hero |
+| `highlights` | The four facts under the hero |
+| `contact` | Heading and line in the contact box |
+| `themes` | Terminal themes that match the light and dark designs |
+| `intro` | Lines the homepage terminal types on first load |
+| `chips` | Buttons under the homepage terminal |
+| `miniCommands` | Commands the homepage terminal runs itself; anything else opens the full terminal |
 
 ## Available Commands
 

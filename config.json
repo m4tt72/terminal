@@ -1,0 +1,94 @@
+{
+  "homepage": true,
+  "resumeUrl": "resume.json",
+  "resumePageUrl": "resume.html",
+  "site": {
+    "owner": "Jane",
+    "lead": "Software engineer who builds small, fast tools. Type in the terminal to look around.",
+    "socials": [
+      "GitHub",
+      "LinkedIn"
+    ],
+    "contact": {
+      "title": "Want to work together?",
+      "text": "I usually reply within a few days."
+    },
+    "themes": {
+      "light": "SignalLight",
+      "dark": "Signal"
+    },
+    "highlights": [
+      {
+        "icon": "server",
+        "title": "8+ years",
+        "text": "building software"
+      },
+      {
+        "icon": "trophy",
+        "title": "Hackathon winner",
+        "text": "Example Hack 2020"
+      },
+      {
+        "icon": "sparkles",
+        "title": "Open source",
+        "text": "maintainer of Tiny Queue"
+      },
+      {
+        "icon": "graduation-cap",
+        "title": "B.Sc.",
+        "text": "computer science"
+      }
+    ],
+    "intro": [
+      {
+        "command": "whoami",
+        "output": "jane"
+      },
+      {
+        "command": "git status"
+      },
+      {
+        "command": "logout",
+        "output": "jane logged out. Hi, guest! Type a command or tap one below."
+      }
+    ],
+    "chips": [
+      {
+        "label": "Experience",
+        "command": "git log --oneline"
+      },
+      {
+        "label": "Right now",
+        "command": "git status"
+      },
+      {
+        "label": "Resume",
+        "command": "resume"
+      },
+      {
+        "label": "All commands",
+        "command": "help"
+      }
+    ],
+    "miniCommands": [
+      "help",
+      "whoami",
+      "date",
+      "echo",
+      "email",
+      "resume",
+      "repo",
+      "git",
+      "weather",
+      "calc",
+      "convert",
+      "theme",
+      "banner",
+      "matrix",
+      "clear",
+      "todo",
+      "home"
+    ]
+  },
+  "border": true
+}

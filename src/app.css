@@ -4,31 +4,145 @@
 
 @font-face {
   font-family: 'Cascadia Code';
-  src: url('/fonts/CascadiaCode.ttf')
+  src: url('/fonts/CascadiaCode.ttf');
+  font-display: swap;
 }
 
-* {
+/*
+  Site tokens. Layout: one column of sections under a two-part hero (who + live terminal).
+  The palette is cut from the two terminal themes (Signal / SignalLight) so the window looks native to the page.
+*/
+:root {
+  --bg: #f1f2ee;
+  --surface: #ffffff;
+  --ink: #17191b;
+  --muted: #565b61;
+  --line: #d8dad3;
+  --accent: #00747c;
+  --gold: #8a6d00;
+  --term-edge: #d8dad3;
+  --term-shadow: 0 24px 48px -24px rgba(23, 25, 27, 0.35);
+  --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0d0e10;
+    --surface: #17181b;
+    --ink: #eceded;
+    --muted: #9fa3a8;
+    --line: #26282c;
+    --accent: #00d0db;
+    --gold: #fff955;
+    --term-edge: #2b2d31;
+    --term-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.8);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #0d0e10;
+  --surface: #17181b;
+  --ink: #eceded;
+  --muted: #9fa3a8;
+  --line: #26282c;
+  --accent: #00d0db;
+  --gold: #fff955;
+  --term-edge: #2b2d31;
+  --term-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.8);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 18px/1.55 var(--font-body);
+}
+
+/* The terminal keeps its own font and scrollbars, wherever it is shown. */
+.term,
+.term * {
   font-family: 'Cascadia Code', monospace;
-}
-
-* {
   scrollbar-width: thin;
-  scrollbar-color: #888 #f1f1f1;
+  scrollbar-color: #888 transparent;
 }
 
-::-webkit-scrollbar {
+.term ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
 }
 
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-}
-
-::-webkit-scrollbar-thumb {
+.term ::-webkit-scrollbar-thumb {
   background: #888;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #555;
+.term a {
+  text-decoration: underline;
+}
+
+/* The small homepage window wraps long output instead of scrolling sideways. */
+/* The homepage window is too narrow for neofetch's logo. */
+.term.wrap-lines .nf-logo {
+  display: none;
+}
+
+.term.wrap-lines p.whitespace-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* View transitions: the terminal window morphs between the page, full screen and the dock. */
+::view-transition-group(term-window) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-group(root) {
+  animation-duration: 0.35s;
+}
+
+:root[data-vt='close']::view-transition-old(term-window) {
+  animation: vt-shut 0.22s ease-in both;
+}
+
+:root[data-vt='reopen']::view-transition-new(term-window) {
+  animation: vt-open 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes vt-shut {
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes vt-open {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+/* Theme switch: the new colours spread out in a circle from the toggle button. */
+:root[data-vt='theme'] .window {
+  view-transition-name: none !important;
+}
+
+:root[data-vt='theme']::view-transition-old(root) {
+  animation: none;
+}
+
+:root[data-vt='theme']::view-transition-new(root) {
+  animation: vt-reveal 0.55s ease-out;
+}
+
+@keyframes vt-reveal {
+  from {
+    clip-path: circle(0 at var(--vt-x, 100%) var(--vt-y, 0));
+  }
+  to {
+    clip-path: circle(150% at var(--vt-x, 100%) var(--vt-y, 0));
+  }
 }
