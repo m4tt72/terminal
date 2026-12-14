@@ -123,6 +123,8 @@ describe('trex', () => {
   });
 
   it('keeps the score pace and shows tap hints in the phone view', () => {
+    // A frozen clock: on a slow machine real time passes between frames and changes the score.
+    vi.spyOn(performance, 'now').mockReturnValue(1000);
     const run = (viewWidth?: number) => {
       const canvas = document.createElement('canvas');
       const game = startTrex(canvas, '#fff', '#000', vi.fn(), canvas, viewWidth);
