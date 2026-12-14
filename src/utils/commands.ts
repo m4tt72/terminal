@@ -7,6 +7,7 @@ import { CalcError, evaluate } from "./calc";
 import { convert, listSupportedUnits } from "./convert";
 import { openMatrix } from "./matrix";
 import { todoManager } from "./todo";
+import { playingTrex } from "../stores/trex";
 
 const hostname = window.location.hostname;
 
@@ -19,7 +20,7 @@ export const commands: Record<string, (args: string[]) => Promise<string> | stri
       Customization: ["theme", "banner"],
       Network: ["curl", "hostname", "whoami"],
       Contact: ["email", "repo", "donate"],
-      Fun: ["echo", "sudo", "vi", "vim", "emacs", "matrix"],
+      Fun: ["echo", "sudo", "vi", "vim", "emacs", "matrix", "trex"],
     };
 
     let output = "Available commands:\n\n";
@@ -127,6 +128,11 @@ export const commands: Record<string, (args: string[]) => Promise<string> | stri
     openMatrix(get(theme), packageJson.author.name);
 
     return "Wake up, Neo...";
+  },
+  trex: () => {
+    playingTrex.set(true);
+
+    return "Starting trex... (Esc or ✕ exit to leave)";
   },
   exit: () => {
     return "Please close the tab to exit.";
