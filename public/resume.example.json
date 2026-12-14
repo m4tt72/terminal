@@ -1,0 +1,62 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "basics": {
+    "name": "Jane Doe",
+    "label": "Software Engineer",
+    "email": "jane@example.com",
+    "url": "https://example.com",
+    "summary": "Example data. Point `resumeUrl` in config.json at your own JSON Resume document.",
+    "profiles": [
+      { "network": "GitHub", "username": "janedoe", "url": "https://github.com/janedoe" },
+      { "network": "LinkedIn", "username": "janedoe", "url": "https://www.linkedin.com/in/janedoe" }
+    ]
+  },
+  "work": [
+    {
+      "name": "Acme Corp",
+      "url": "https://example.com",
+      "position": "Senior Software Engineer",
+      "startDate": "2022-03",
+      "summary": "Leads the payments platform team.",
+      "highlights": [
+        "Moved card processing to an **event-driven** design on Kafka, cutting checkout latency by 40%.",
+        "Introduced end-to-end tests in TypeScript for the [checkout](https://example.com/checkout) flow.",
+        "Mentors 3 engineers and runs the weekly architecture review."
+      ]
+    },
+    {
+      "name": "Globex",
+      "url": "https://example.org",
+      "position": "Software Engineer",
+      "startDate": "2019-06",
+      "endDate": "2022-02",
+      "highlights": [
+        "Built the **notifications service** in Go with PostgreSQL, sending 1M+ messages a day.",
+        "Containerised 12 services with Docker and moved them to Kubernetes."
+      ]
+    },
+    {
+      "name": "Initech",
+      "position": "Junior Developer",
+      "startDate": "2017-09",
+      "endDate": "2019-05",
+      "highlights": ["Maintained internal tools in Python and wrote the first CI pipeline."]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Example University",
+      "area": "Computer Science",
+      "studyType": "B.S.",
+      "startDate": "2013-09",
+      "endDate": "2017-06"
+    }
+  ],
+  "awards": [
+    { "title": "Hackathon Winner", "awarder": "Example Hack", "date": "2020-11" }
+  ],
+  "skills": [
+    { "name": "Languages", "keywords": ["TypeScript", "Go", "Python"] },
+    { "name": "Infrastructure", "keywords": ["Kafka", "PostgreSQL", "Docker", "Kubernetes"] }
+  ]
+}

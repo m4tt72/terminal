@@ -9,12 +9,12 @@ const TRAIL = 24;
 
 type MatrixColors = Pick<Theme, 'green' | 'brightGreen' | 'foreground' | 'background'>;
 
-const rgb = (hex: string) => {
+export const rgb = (hex: string) => {
   const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
   return m ? [1, 2, 3].map((i) => parseInt(m[i], 16)) : [0, 0, 0];
 };
 
-const luminance = (hex: string) => {
+export const luminance = (hex: string) => {
   const [r, g, b] = rgb(hex).map((c) => {
     const s = c / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
@@ -22,7 +22,7 @@ const luminance = (hex: string) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
-const contrast = (a: string, b: string) => {
+export const contrast = (a: string, b: string) => {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 };
@@ -42,6 +42,9 @@ export const matrixColors = ({ green, brightGreen, foreground, background }: Mat
   };
 };
 
+// Read by the full terminal, so a key that closes the rain does not also close the terminal.
+export let matrixOpen = false;
+
 export const openMatrix = (
   theme: MatrixColors,
   title: string,
@@ -53,8 +56,9 @@ export const openMatrix = (
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-label', `${title}. Press any key to close.`);
   // jsdom drops the whole cssText when cursor follows background, so keep background last
-  canvas.style.cssText = `position:fixed;inset:0;z-index:1000;width:100vw;height:100vh;cursor:pointer;background:${background};`;
+  canvas.style.cssText = `position:fixed;inset:0;z-index:1000;width:100vw;height:100dvh;cursor:pointer;background:${background};`;
   document.body.append(canvas);
+  matrixOpen = true;
   previousFocus?.blur();
 
   const dpr = window.devicePixelRatio || 1;
@@ -73,10 +77,11 @@ export const openMatrix = (
 
   const drawTitle = (alpha: number) => {
     const boxWidth = Math.min(520, width - 32);
+    const boxHeight = Math.min(140, height - 32);
 
     ctx.globalAlpha = alpha;
     ctx.fillStyle = colors.box;
-    ctx.fillRect((width - boxWidth) / 2, height / 2 - 70, boxWidth, 140);
+    ctx.fillRect((width - boxWidth) / 2, height / 2 - boxHeight / 2, boxWidth, boxHeight);
     ctx.fillStyle = colors.title;
     ctx.textAlign = 'center';
     ctx.font = `bold ${Math.min(40, width / 16)}px 'Cascadia Code', monospace`;
@@ -123,6 +128,7 @@ export const openMatrix = (
     }
 
     closed = true;
+    matrixOpen = false;
     cancelAnimationFrame(frameId);
     window.removeEventListener('keydown', onKey);
     canvas.remove();

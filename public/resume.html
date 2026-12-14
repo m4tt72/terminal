@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Fixed width: phones show the same A4 layout as desktop, zoomed out to fit. -->
+  <meta name="viewport" content="width=860">
+  <title>Resume</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <style>
+    @page { size: A4; margin: 14mm 16mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #eceff1; color: #2e2c2c; font: 10.5pt/1.5 Inter, Arial, sans-serif; }
+    .page { width: 210mm; margin: 24px auto; padding: 16mm; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
+    header { text-align: center; border-bottom: 1px solid #2e2c2c; padding-bottom: 10px; }
+    h1 { margin: 0; font-size: 26pt; letter-spacing: .5px; }
+    .role { margin: 2px 0 6px; color: #666464; font-size: 11pt; }
+    .contacts { color: #666464; font-size: 9.5pt; }
+    .contacts span { display: inline-block; margin: 0 8px; white-space: nowrap; }
+    .contacts a, .item a { color: #2e2c2c; text-decoration: underline; }
+    h2 { font-size: 12.5pt; letter-spacing: 1.5px; text-transform: uppercase; margin: 16px 0 6px; border-bottom: 1px solid #ccc; padding-bottom: 3px; }
+    .item { margin-bottom: 10px; break-inside: avoid; }
+    .item-head { display: flex; justify-content: space-between; gap: 12px; }
+    .item-head strong { font-size: 11pt; }
+    .meta { color: #666464; white-space: nowrap; }
+    .sub { color: #666464; font-size: 9.5pt; }
+    ul { margin: 4px 0 0; padding-left: 18px; }
+    li { margin-bottom: 2px; }
+    .skills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 24px; }
+    .print-btn { position: fixed; right: 20px; bottom: 20px; padding: 10px 16px; border: 0; border-radius: 6px; background: #2e2c2c; color: #fff; font: 600 10pt Inter, sans-serif; cursor: pointer; }
+    @media print {
+      body { background: #fff; }
+      .page { margin: 0; padding: 0; box-shadow: none; width: auto; }
+      .print-btn { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <button class="print-btn" onclick="window.print()">Save as PDF</button>
+  <main class="page">
+    <header>
+      <h1 id="name"></h1>
+      <p class="role" id="role"></p>
+      <div class="contacts" id="contacts"></div>
+    </header>
+
+    <h2>About</h2>
+    <div id="about"></div>
+
+    <h2>Work Experience</h2>
+    <div id="experience"></div>
+
+    <h2>Skills</h2>
+    <div id="skills" class="skills"></div>
+
+    <h2>Notable Projects</h2>
+    <div id="projects"></div>
+
+    <h2>Education</h2>
+    <div id="education"></div>
+
+    <h2>Awards &amp; Certifications</h2>
+    <ul id="awards"></ul>
+  </main>
+
+  <script type="module">
+    // Built from the same data.js as the main site, so the PDF never drifts from it.
+    import { basics, bio, skills, projects, experience, education, awards } from "./resume-data.js";
+
+    const $ = (id) => document.getElementById(id);
+    const list = (items) => `<ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul>`;
+    const entry = (title, sub, meta, body) => `
+      <div class="item">
+        <div class="item-head"><strong>${title}</strong><span class="meta">${meta}</span></div>
+        ${sub ? `<div class="sub">${sub}</div>` : ""}
+        ${body}
+      </div>`;
+
+    const contact = (icon, label, href, text) =>
+      // Icon only, like the Canva resume; the label stays as a tooltip and for screen readers.
+      `<span><i class="fa fa-${icon}" title="${label}" aria-label="${label}"></i> <a href="${href}">${text}</a></span>`;
+    // Font Awesome 4.7 has icons for these; anything else gets a plain link icon.
+    const ICONS = { github: "github", linkedin: "linkedin-square", twitter: "twitter", x: "twitter", instagram: "instagram", telegram: "telegram", youtube: "youtube" };
+    const icon = (network) => ICONS[network.toLowerCase()] || "link";
+    document.title = `${basics.name} - Resume`;
+    $("name").textContent = basics.name;
+    $("role").textContent = basics.label;
+    $("contacts").innerHTML = [
+      contact("globe", "Website", basics.url, basics.url.replace(/^https?:\/\//, "")),
+      contact("envelope", "Email", `mailto:${basics.email}`, basics.email),
+      // Website, email and the first two profiles in resume.json; reorder there to change which ones appear.
+      ...basics.profiles.slice(0, 2).map((p) => contact(icon(p.network), p.network, p.url, p.username || p.url)),
+    ].join(" ");
+
+    $("about").innerHTML = bio.map((p) => `<p style="margin:0 0 4px">${p}</p>`).join("");
+    $("experience").innerHTML = experience
+      .map((e) => entry(`${e.subtitle.split(" · ")[0]} — ${e.title}`, e.subtitle.split(" · ")[1] || "", e.duration, list(e.details)))
+      .join("");
+    $("skills").innerHTML = skills.map((s) => `<div><strong>${s.title}:</strong> ${s.skillName}</div>`).join("");
+    $("projects").innerHTML = projects.SoftwareProjects
+      .map((p) => entry(`<a href="${p.preview}" style="color:inherit">${p.projectName}</a>`, "", p.duration || "", `<div>${p.summary}</div>`))
+      .join("");
+    $("education").innerHTML = education
+      .slice(0, 1)
+      .map((e) => entry(e.title, e.subtitle, e.duration, ""))
+      .join("");
+    $("awards").innerHTML = awards.map((a) => `<li>${a}</li>`).join("");
+  </script>
+</body>
+</html>

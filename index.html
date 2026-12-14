@@ -1,19 +1,38 @@
 <!doctype html>
-<html class="dark" lang="en" style="color-scheme: dark;">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
 
   <link rel="icon" type="image/png" href="/icon.png" />
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Web-based terminal powered by Svelte" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+  <meta name="description" content="%NAME% - %LABEL%" />
 
-  <title>M4TT72 | Terminal</title>
+  <title>%NAME%</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" />
+
+  <!-- Apply the saved light/dark choice or terminal theme before first paint, so the page does not flash the other theme. -->
+  <script>
+    try {
+      var root = document.documentElement;
+      var t = JSON.parse(localStorage.getItem('site-theme'));
+      if (t === 'dark' || t === 'light') root.dataset.theme = t;
+      // A terminal theme chosen with `theme set` repaints the page (see src/utils/palette.ts).
+      var p = JSON.parse(localStorage.getItem('site-palette'));
+      if (p && p.vars) {
+        for (var k in p.vars) root.style.setProperty(k, p.vars[k]);
+        root.dataset.theme = p.dark ? 'dark' : 'light';
+      }
+    } catch (e) {}
+  </script>
 </head>
 
-<body class="min-h-screen font-mono antialiased">
-  <div id="app" class="h-screen p-4"></div>
+<body class="antialiased">
+  <div id="app"><!--prerender--></div>
 
   <script type="module" src="/src/main.ts"></script>
 </body>

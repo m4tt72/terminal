@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test';
 
 test.describe('trex', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    const input = page.locator('#command-input');
+    await page.goto('/terminal');
+    const input = page.locator('.full #command-input');
     await input.fill('clear');
     await page.keyboard.press('Enter');
     await input.fill('echo before');
@@ -15,28 +15,28 @@ test.describe('trex', () => {
   });
 
   test('plays inside the terminal and returns on Escape', async ({ page }) => {
-    await expect(page.locator('main canvas')).toBeVisible();
+    await expect(page.locator('.full canvas')).toBeVisible();
     await page.keyboard.press('Escape');
 
     await expect(page.getByRole('application', { name: 'trex game' })).toHaveCount(0);
-    await expect(page.locator('main')).toContainText('before');
-    await expect(page.locator('main')).toContainText('Game Over! Score: 0 | HI: 0');
-    await expect(page.locator('#command-input')).toBeFocused();
+    await expect(page.locator('.full')).toContainText('before');
+    await expect(page.locator('.full')).toContainText('Game Over! Score: 0 | HI: 0');
+    await expect(page.locator('.full #command-input')).toBeFocused();
   });
 
   test('exits with the exit button', async ({ page }) => {
     await page.getByRole('button', { name: 'Exit game' }).click();
 
     await expect(page.getByRole('application', { name: 'trex game' })).toHaveCount(0);
-    await expect(page.locator('main')).toContainText('Game Over!');
+    await expect(page.locator('.full')).toContainText('Game Over!');
   });
 
   test('exits on browser back and keeps the terminal history', async ({ page }) => {
     await page.goBack();
 
     await expect(page.getByRole('application', { name: 'trex game' })).toHaveCount(0);
-    await expect(page.locator('main')).toContainText('before');
-    await expect(page.locator('main')).toContainText('Game Over!');
+    await expect(page.locator('.full')).toContainText('before');
+    await expect(page.locator('.full')).toContainText('Game Over!');
     expect(page.url()).toContain('localhost');
   });
 
@@ -52,7 +52,7 @@ test.describe('trex', () => {
       await exit.tap();
 
       await expect(page.getByRole('application', { name: 'trex game' })).toHaveCount(0);
-      await expect(page.locator('#command-input')).not.toBeFocused();
+      await expect(page.locator('.full #command-input')).not.toBeFocused();
     });
   });
 });

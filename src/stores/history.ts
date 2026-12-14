@@ -8,3 +8,6 @@ export const history = writable<Array<Command>>(
 history.subscribe((value) => {
   localStorage.setItem('history', JSON.stringify(value));
 });
+
+// Who the prompt belongs to: the homepage intro types as the owner before handing over to the guest.
+export const promptUser = writable('guest');

@@ -81,6 +81,18 @@ describe('History', () => {
     expect(screen.getByText('○ [2] Buy bread')).toBeInTheDocument();
   });
 
+  it('should render html outputs as markup and escape plain ones', () => {
+    history.set([
+      { command: 'git remote', outputs: ['<a href="https://x.dev">x</a>'], html: true },
+      { command: 'echo', outputs: ['<b>plain</b>'] },
+    ]);
+
+    const { container } = render(History);
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('https://x.dev');
+    expect(container.querySelector('b')).toBeNull();
+    expect(screen.getByText('<b>plain</b>')).toBeInTheDocument();
+  });
+
   it('should apply theme colors', () => {
     const mockHistory: Command[] = [
       { command: 'help', outputs: ['Available commands:...'] },

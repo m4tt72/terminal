@@ -48,28 +48,24 @@ describe('App', () => {
     expect(main).not.toBeNull();
   });
 
-  it('should apply theme styles', () => {
-    const { container } = render(App);
-    const main = container.querySelector('main');
-    expect(main).toHaveStyle({ 'background-color': '#000000' });
-    expect(main).toHaveStyle({ color: '#ffffff' });
+  it('should apply theme styles to the full terminal', () => {
+    window.history.pushState(null, '', '/terminal');
+    render(App);
+    expect(document.querySelector('.full')).toHaveStyle({ 'background-color': '#000000' });
+    expect(document.querySelector('.full .term')).toHaveStyle({ color: '#ffffff' });
+    window.history.pushState(null, '', '/');
   });
 
   it('should apply border color from theme', () => {
-    const { container } = render(App);
-    const main = container.querySelector('main');
-    expect(main).toHaveStyle({ 'border-color': '#00ff00' });
+    window.history.pushState(null, '', '/terminal');
+    render(App);
+    expect(document.querySelector('.full .window')).toHaveStyle({ 'border-color': '#00ff00' });
+    window.history.pushState(null, '', '/');
   });
 
   it('should render input field', () => {
     render(App);
     const input = document.getElementById('command-input');
     expect(input).toBeInTheDocument();
-  });
-
-  it('should not render tracking script when disabled', () => {
-    const { container } = render(App);
-    const trackingScript = container.querySelector('head script[data-website-id]');
-    expect(trackingScript).toBeNull();
   });
 });

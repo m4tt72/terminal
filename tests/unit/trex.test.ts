@@ -25,6 +25,7 @@ describe('trex', () => {
   });
 
   afterEach(() => {
+    window.history.replaceState(null, '', '/');
     document.body.innerHTML = '';
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -33,6 +34,8 @@ describe('trex', () => {
   it('plays inside the terminal and comes back on Escape with history intact', async () => {
     history.set([{ command: 'echo hi', outputs: ['hi'] }]);
     const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+    // Games run in the full terminal.
+    window.history.pushState(null, '', '/terminal');
     const push = vi.spyOn(window.history, 'pushState');
     render(App);
     const input = screen.getByLabelText('Command input') as HTMLInputElement;

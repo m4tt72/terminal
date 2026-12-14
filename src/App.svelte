@@ -1,10 +1,14 @@
 <script lang="ts">
-  import Ps1 from './components/Ps1.svelte';
-  import Input from './components/Input.svelte';
-  import History from './components/History.svelte';
-  import Trex from './components/Trex.svelte';
-  import { playingTrex } from './stores/trex';
-  import { theme } from './stores/theme';
+  import Site from './components/site/Site.svelte';
+  import FullTerminal from './components/FullTerminal.svelte';
+  import { view } from './stores/site';
+  import { startRouter } from './utils/navigation';
+  import config from '../config.json';
+
+  // `"homepage": false` in config.json keeps the plain full-screen terminal on every address.
+  const homepage = config.homepage !== false;
+
+  if (homepage) startRouter();
 </script>
 
 <svelte:head>
@@ -18,22 +22,15 @@
   {/if}
 </svelte:head>
 
-<main
-  class="h-full border-2 rounded-md p-4 overflow-auto text-xs sm:text-sm md:text-base"
-  style={`background-color: ${$theme.background}; color: ${$theme.foreground}; border-color: ${$theme.green};`}
->
-  {#if $playingTrex}
-    <Trex />
-  {/if}
-
-  <!-- Hidden, not unmounted, so history, prompt and scroll come back exactly as they were. -->
-  <div class:hidden={$playingTrex}>
-    <History />
-
-    <div class="flex flex-col md:flex-row">
-      <Ps1 />
-
-      <Input />
-    </div>
+{#if homepage}
+  <!-- The homepage stays mounted under the full terminal, so its scroll position survives the round trip. -->
+  <div inert={$view === 'terminal' || undefined} aria-hidden={$view === 'terminal' || undefined}>
+    <Site />
   </div>
-</main>
+
+  {#if $view === 'terminal'}
+    <FullTerminal />
+  {/if}
+{:else}
+  <FullTerminal standalone />
+{/if}
