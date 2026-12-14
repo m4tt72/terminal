@@ -5,6 +5,7 @@ import { theme } from "../stores/theme";
 import { CalcError, evaluate } from "./calc";
 import { convert, listSupportedUnits } from "./convert";
 import { todoManager } from "./todo";
+import { playingTrex } from "../stores/trex";
 
 const hostname = window.location.hostname;
 
@@ -17,7 +18,7 @@ export const commands: Record<string, (args: string[]) => Promise<string> | stri
       Customization: ["theme", "banner"],
       Network: ["curl", "hostname", "whoami"],
       Contact: ["email", "repo", "donate"],
-      Fun: ["echo", "sudo", "vi", "vim", "emacs"],
+      Fun: ["echo", "sudo", "vi", "vim", "emacs", "trex"],
     };
 
     let output = "Available commands:\n\n";
@@ -119,6 +120,11 @@ export const commands: Record<string, (args: string[]) => Promise<string> | stri
     const weather = await fetch(`https://wttr.in/${city}?ATm`);
 
     return weather.text();
+  },
+  trex: () => {
+    playingTrex.set(true);
+
+    return "Starting trex... (Esc or ✕ exit to leave)";
   },
   exit: () => {
     return "Please close the tab to exit.";
