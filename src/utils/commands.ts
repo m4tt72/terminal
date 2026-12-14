@@ -1,9 +1,11 @@
 import packageJson from "../../package.json";
 import themes from "../../themes.json";
+import { get } from "svelte/store";
 import { history } from "../stores/history";
 import { theme } from "../stores/theme";
 import { CalcError, evaluate } from "./calc";
 import { convert, listSupportedUnits } from "./convert";
+import { openMatrix } from "./matrix";
 import { todoManager } from "./todo";
 
 const hostname = window.location.hostname;
@@ -17,7 +19,7 @@ export const commands: Record<string, (args: string[]) => Promise<string> | stri
       Customization: ["theme", "banner"],
       Network: ["curl", "hostname", "whoami"],
       Contact: ["email", "repo", "donate"],
-      Fun: ["echo", "sudo", "vi", "vim", "emacs"],
+      Fun: ["echo", "sudo", "vi", "vim", "emacs", "matrix"],
     };
 
     let output = "Available commands:\n\n";
@@ -121,6 +123,11 @@ export const commands: Record<string, (args: string[]) => Promise<string> | stri
     return weather.text();
   },
   fuck: () => "No previous command to fix.",
+  matrix: () => {
+    openMatrix(get(theme), packageJson.author.name);
+
+    return "Wake up, Neo...";
+  },
   exit: () => {
     return "Please close the tab to exit.";
   },
